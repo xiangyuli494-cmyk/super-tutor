@@ -1,0 +1,172 @@
+/* Super Tutor — 前端样式 */
+
+/* === 全局重置 === */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; background: #f5f5f5; }
+#app { height: 100%; position: relative; }
+
+/* === 触发按钮 === */
+.sidebar-trigger {
+  position: fixed; right: 0; top: 50%;
+  transform: translateY(-50%); z-index: 9000;
+  width: 40px; cursor: pointer; user-select: none;
+}
+.sidebar-label {
+  display: block; writing-mode: vertical-lr; text-orientation: upright;
+  letter-spacing: 4px; font-size: 14px; font-weight: 600;
+  color: #fff; background: #409eff; padding: 16px 10px;
+  border-radius: 8px 0 0 8px; text-align: center;
+  box-shadow: -2px 0 8px rgba(0,0,0,0.15); transition: background 0.2s;
+}
+.sidebar-trigger:hover .sidebar-label { background: #3a8ee6; }
+
+/* === 遮罩层 === */
+.overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.45); z-index: 9998;
+}
+
+/* === 弹窗容器 === */
+.dialog-wrapper {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 9999; display: flex; align-items: center;
+  justify-content: center; pointer-events: none;
+}
+.dialog-box {
+  width: 520px; height: 560px; background: #fff;
+  border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  display: flex; flex-direction: column; overflow: hidden;
+  pointer-events: auto;
+}
+
+/* === 弹窗头部 + Tab === */
+.dialog-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; height: 48px; flex-shrink: 0;
+  background: #409eff; color: #fff;
+}
+.header-tabs { display: flex; gap: 0; }
+.tab-btn {
+  padding: 8px 16px; cursor: pointer; font-size: 14px;
+  border-radius: 4px 4px 0 0; transition: all 0.2s; opacity: 0.8;
+}
+.tab-btn.active { opacity: 1; background: rgba(255,255,255,0.2); font-weight: 600; }
+.tab-btn:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+.dialog-close {
+  font-size: 18px; cursor: pointer; width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; transition: background 0.2s;
+}
+.dialog-close:hover { background: rgba(255,255,255,0.25); }
+
+/* === 弹窗内容 === */
+.dialog-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* === 上传面板 === */
+.upload-panel { padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.course-select { width: 100%; }
+.drop-zone {
+  border: 2px dashed #d9d9d9; border-radius: 8px; padding: 24px;
+  text-align: center; cursor: pointer; transition: all 0.2s;
+  background: #fafafa; color: #909399;
+}
+.drop-zone:hover, .drop-zone.drag-over { border-color: #409eff; background: #ecf5ff; }
+.upload-divider { text-align: center; color: #c0c4cc; font-size: 12px; }
+.upload-textarea { width: 100%; }
+.upload-btn { width: 100%; }
+.upload-result {
+  background: #f0f9eb; border: 1px solid #e1f3d8; border-radius: 6px;
+  padding: 12px; text-align: center; color: #67c23a;
+}
+.upload-result h4 { margin-bottom: 6px; }
+.upload-result p { font-size: 13px; margin: 2px 0; }
+.upload-result .el-button { margin-top: 8px; }
+
+/* === 引导面板 === */
+.guide-panel {
+  padding: 24px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex: 1;
+}
+.guide-panel h4 { font-size: 18px; margin-bottom: 6px; }
+.guide-subtitle { color: #909399; margin-bottom: 20px; }
+.guide-cards { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.guide-card {
+  width: 140px; padding: 16px 12px; border: 1px solid #e4e7ed;
+  border-radius: 10px; cursor: pointer; transition: all 0.2s;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.guide-card:hover {
+  border-color: #409eff; box-shadow: 0 2px 12px rgba(64,158,255,0.15);
+  transform: translateY(-2px);
+}
+.guide-icon { font-size: 28px; }
+.guide-text { font-weight: 600; font-size: 14px; }
+.guide-desc { font-size: 12px; color: #909399; }
+
+/* === 聊天区域 === */
+.chat-main {
+  flex: 1; overflow-y: auto; padding: 16px 20px;
+}
+.empty-hint { text-align: center; color: #c0c4cc; font-size: 14px; margin-top: 40px; }
+
+/* === 快捷按钮行 === */
+.quick-actions {
+  padding: 6px 20px; display: flex; gap: 6px; flex-wrap: wrap;
+  border-top: 1px solid #f0f0f0; background: #fafafa;
+}
+.quick-actions .el-button { font-size: 12px; }
+
+/* === 消息行 === */
+.message-row { display: flex; margin-bottom: 16px; align-items: flex-start; }
+.message-row.user { flex-direction: row-reverse; }
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0; margin: 0 10px;
+}
+.bubble {
+  max-width: 70%; padding: 10px 14px; border-radius: 8px;
+  font-size: 14px; line-height: 1.6; word-break: break-word;
+}
+.bubble.user { background: #409eff; color: #fff; border-bottom-right-radius: 2px; }
+.bubble.assistant { background: #fff; color: #303133; border: 1px solid #e4e7ed; border-bottom-left-radius: 2px; }
+
+/* === 工具状态指示器 === */
+.tool-indicator {
+  font-size: 12px; color: #909399; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.pulse-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #409eff; animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* === Markdown 排版 === */
+.markdown-body { font-size: 14px; line-height: 1.7; }
+.markdown-body p { margin: 4px 0; }
+.markdown-body pre {
+  background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 6px;
+  padding: 12px; overflow-x: auto; margin: 8px 0;
+}
+.markdown-body code { font-family: 'Consolas','Monaco','Courier New',monospace; font-size: 13px; }
+.markdown-body p > code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; color: #d63384; }
+.markdown-body ul, .markdown-body ol { padding-left: 20px; margin: 4px 0; }
+.markdown-body h1, .markdown-body h2, .markdown-body h3 { margin: 10px 0 6px; }
+.markdown-body h1 { font-size: 18px; }
+.markdown-body h2 { font-size: 16px; }
+.markdown-body h3 { font-size: 15px; }
+.markdown-body blockquote { border-left: 4px solid #409eff; padding-left: 12px; color: #606266; margin: 8px 0; }
+.markdown-body table { border-collapse: collapse; margin: 8px 0; width: 100%; }
+.markdown-body th, .markdown-body td { border: 1px solid #e4e7ed; padding: 6px 10px; text-align: left; }
+.markdown-body th { background: #f5f7fa; font-weight: 600; }
+
+/* === 动画 === */
+.thinking-text { color: #909399; font-size: 14px; animation: pulse 1.5s ease-in-out infinite; }
+.cursor { display: inline-block; color: #409eff; font-weight: bold; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes blink { 50% { opacity: 0; } }
+.cursor.blinking { animation: blink 1s step-end infinite; }
+
+/* === 输入区域 === */
+.input-footer { padding: 10px 16px; background: #fff; border-top: 1px solid #e4e7ed; flex-shrink: 0; }

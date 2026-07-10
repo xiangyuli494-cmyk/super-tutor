@@ -27,6 +27,9 @@ frontend/dist/
 Thumbs.db
 
 # Project
+data/
+faiss-index/default/*
+!faiss-index/default/.gitkeep
 .forge/
 forge.db
 *.db-journal

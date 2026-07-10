@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Tutor — AI 学习助手</title>
+  <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 触发按钮 -->
+    <div class="sidebar-trigger" @click="openDialog">
+      <span class="sidebar-label">AI 学习助手</span>
+    </div>
+
+    <!-- 遮罩层 -->
+    <div class="overlay" v-if="dialogVisible" @click="closeDialog"></div>
+
+    <!-- 弹窗主体 -->
+    <div class="dialog-wrapper" v-if="dialogVisible">
+      <div class="dialog-box">
+
+        <!-- 弹窗头部 + Tab -->
+        <div class="dialog-header">
+          <div class="header-tabs">
+            <span :class="['tab-btn', { active: activeTab === 'chat' }]" @click="activeTab = 'chat'">💬 对话</span>
+            <span :class="['tab-btn', { active: activeTab === 'upload' }]" @click="activeTab = 'upload'">📤 上传</span>
+          </div>
+          <span class="dialog-close" @click="closeDialog">✕</span>
+        </div>
+
+        <!-- 上传 Tab -->
+        <div class="dialog-body" v-if="activeTab === 'upload'">
+          <div class="upload-panel">
+            <!-- 课程类型 -->
+            <el-select v-model="courseType" placeholder="选择课程类型" size="medium" class="course-select">
+              <el-option label="数学" value="mathematics"></el-option>
+              <el-option label="物理" value="physics"></el-option>
+              <el-option label="化学" value="chemistry"></el-option>
+              <el-option label="生物" value="biology"></el-option>
+              <el-option label="计算机科学" value="computer_science"></el-option>
+              <el-option label="历史" value="history"></el-option>
+              <el-option label="文学" value="literature"></el-option>
+              <el-option label="英语" value="english"></el-option>
+              <el-option label="经济学" value="economics"></el-option>
+              <el-option label="其他" value="other"></el-option>
+            </el-select>
+
+            <!-- 拖拽上传 -->
+            <div class="drop-zone" @dragover.prevent @drop.prevent="handleDrop"
+                 :class="{ 'drag-over': dragOver }" @dragenter="dragOver = true" @dragleave="dragOver = false">
+              <p v-if="!uploadFile">📂 拖拽 PDF 文件到这里，或点击选择</p>
+              <p v-else>📄 {{ uploadFile.name }}</p>
+              <input type="file" accept=".pdf" ref="fileInput" @change="handleFileSelect" style="display:none">
+              <el-button size="mini" @click="$refs.fileInput.click()">选择文件</el-button>
+            </div>
+
+            <div class="upload-divider">或</div>
+
+            <!-- 文本粘贴 -->
+            <el-input type="textarea" v-model="uploadText" :rows="4"
+                      placeholder="粘贴教材文本..." class="upload-textarea"></el-input>
+
+            <!-- 操作按钮 -->
+            <el-button type="primary" @click="handleUpload" :loading="uploadLoading" class="upload-btn"
+                       :disabled="(!uploadFile && !uploadText) || !courseType">
+              {{ uploadLoading ? '解析中...' : '🔍 开始解析' }}
+            </el-button>
+
+            <!-- 解析结果 -->
+            <div v-if="uploadResult" class="upload-result">
+              <h4>✅ 解析完成</h4>
+              <p>教材: {{ uploadResult.title }}</p>
+              <p>共识别 {{ uploadResult.total_kps }} 个知识点</p>
+              <el-button size="small" type="primary" @click="goToChat">返回对话</el-button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 对话 Tab -->
+        <div class="dialog-body" v-if="activeTab === 'chat'">
+
+          <!-- 首次引导卡片（知识库为空时显示） -->
+          <div v-if="showGuide" class="guide-panel">
+            <h4>👋 欢迎使用 AI 学习助手</h4>
+            <p class="guide-subtitle">选择一种方式开始学习：</p>
+            <div class="guide-cards">
+              <div class="guide-card" @click="quickStart('直接练一个主题')">
+                <span class="guide-icon">🎯</span>
+                <span class="guide-text">直接练一个主题</span>
+                <span class="guide-desc">选择知识点开始练习</span>
+              </div>
+              <div class="guide-card" @click="quickStart('粘贴一道题让我批改')">
+                <span class="guide-icon">✏️</span>
+                <span class="guide-text">粘贴一道题</span>
+                <span class="guide-desc">我来批改和讲解</span>
+              </div>
+              <div class="guide-card" @click="activeTab = 'upload'">
+                <span class="guide-icon">📚</span>
+                <span class="guide-text">上传教材</span>
+                <span class="guide-desc">AI 提取知识点</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 聊天区域 -->
+          <div class="chat-main" ref="chat" v-show="!showGuide">
+            <div v-if="messages.length === 0" class="empty-hint">输入问题开始对话</div>
+            <div v-for="(msg, idx) in messages" :key="idx" :class="['message-row', msg.role]">
+              <div class="avatar" v-if="msg.role === 'assistant'">🤖</div>
+              <div class="avatar" v-else>👤</div>
+              <div :class="['bubble', msg.role]">
+                <div v-if="msg.role === 'assistant'" class="markdown-body" v-html="renderMarkdown(msg.content)"></div>
+                <div v-else>{{ msg.content }}</div>
+              </div>
+            </div>
+            <!-- 流式输出区域 -->
+            <div v-if="loading" class="message-row assistant">
+              <div class="avatar">🤖</div>
+              <div class="bubble assistant">
+                <!-- 工具状态指示器 -->
+                <div v-if="toolStatus" class="tool-indicator">
+                  <span class="pulse-dot"></span> {{ toolStatus }}
+                </div>
+                <div v-if="currentAnswer" class="markdown-body" v-html="renderMarkdown(currentAnswer)"></div>
+                <span v-if="currentAnswer" class="cursor">▍</span>
+                <span v-else class="thinking-text">🤖 正在思考中...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 快捷操作按钮行 -->
+          <div class="quick-actions" v-if="!showGuide">
+            <el-button size="mini" round @click="quickAction('出题')">📝 出题</el-button>
+            <el-button size="mini" round @click="quickAction('答疑')">💡 答疑</el-button>
+            <el-button size="mini" round @click="quickAction('我的错题')">❌ 错题</el-button>
+            <el-button size="mini" round @click="activeTab = 'upload'">📤 上传</el-button>
+          </div>
+
+          <!-- 输入区域 -->
+          <div class="input-footer">
+            <el-input v-model="input" placeholder="请输入你的问题..."
+              @keyup.enter.native="sendMessage" :disabled="loading" size="medium" class="chat-input">
+              <el-button slot="append" type="primary" @click="sendMessage" :loading="loading"
+                icon="el-icon-s-promotion">发送</el-button>
+            </el-input>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- CDN 依赖 -->
+  <script src="https://unpkg.com/vue@2.7.16/dist/vue.min.js"></script>
+  <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+  <script src="https://unpkg.com/marked@4.3.0/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
